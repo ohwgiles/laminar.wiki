@@ -11,7 +11,7 @@ Laminar is continuous integration with a focus on simplicity and flexibility. Mi
 
 Anyone maintaining a continuous integration system is going to have some sysadmin-foo. So no need to patronize you with clumsy web-based configuration interfaces.
 
-To create a job named `foo`, just create `$LAMINAR_HOME/cfg/jobs/foo/run`. `run` should be anything executable (typically a bash script). Laminar will export useful environment variables before forking. You can of course keep `$LAMINAR_HOME/cfg` under a version control system of your choice.
+To create a job named `foo`, just create `$LAMINAR_HOME/cfg/jobs/foo/run`. `run` should be anything executable (typically a bash script). Laminar will export useful environment variables before forking. A non-zero return code fails the build job. You can of course keep `$LAMINAR_HOME/cfg` under a version control system of your choice.
 
 To trigger a run of `foo`, run `laminarc trigger foo`. You probably want to put this in a cronjob or post-commit hook. `laminarc` can also be used to wait for the completion of an existing job, among other features. This is the intended way for one job to trigger another - calling `laminarc` in the job's `run` script.
 
