@@ -1,5 +1,3 @@
-## Introduction
-
 Laminar is continuous integration with a focus on simplicity and flexibility. Minimal wheels are reinvented.
 
 ### Features
