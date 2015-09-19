@@ -26,16 +26,7 @@ Laminar will the following scripts in order if they exist:
 Of course, the above example is not very useful on a server. Replace with a command to your favourite IRC instance, Slack bot, or postfix server
 
 * `$LAMINAR_HOME/cfg/nodes/<node>/before`
-
-    Useful if you have multiple nodes which need different configuration. A short-term network mount might be a usecase, but this script is not usually needed.
-
 * `$LAMINAR_HOME/cfg/jobs/<job>/before`
-
-    Mostly for symmetry with the corresponding `after` script. You might want to install some specific dependencies here
-
-        #!/bin/bash -e
-        sudo apt-get install libmycrazydep-dev
-
 * `$LAMINAR_HOME/cfg/jobs/<job>/run`
 
     This is the only mandatory script, without which the build will fail. But if it fails early, subsequent scripts will still have a chance to run (possibly to clean up the mess).
@@ -45,20 +36,16 @@ Of course, the above example is not very useful on a server. Replace with a comm
     Perform any necessary cleanups, and archive any artefacts you wish to keep:
        
         #!/bin/bash -e
-        sudo apt-get remove libmycrazydep-dev
         cp libfoo.so $lArchive/
 
 * `$LAMINAR_HOME/cfg/nodes/<node>/after`
-
-    Mirror of `$LAMINAR_HOME/cfg/nodes/<node>/before`
-
 * `$LAMINAR_HOME/cfg/before`
 
    Global finish script. A good place to notify interested parties about the build:
 
         #!/bin/bash -e
         if [ $lResult != $lLastResult ]; then
-        mstmp admin@myserver.com <<<EOF
+         mstmp admin@myserver.com <<<EOF
         From: Build bot laminar@myserver.com
         To: Admin admin@myserver.com
         Subject: Build $lJobName #$lBuildNum : $lResult
@@ -66,3 +53,4 @@ Of course, the above example is not very useful on a server. Replace with a comm
         Build status for $lJobName changed from $lLastResult to $lResult
         <a href="$lUrl/jobs/$lJobName/$lBuildNum/log">Log output</a>
         EOF
+        fi
