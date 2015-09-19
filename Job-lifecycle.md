@@ -14,43 +14,37 @@ This command will return non-zero if the job failed. It also supports starting m
 
         $ laminarc start job1 job1param=foo job2 job2param=bar
 
+### Environment variables
+Laminar exports these variables to your scripts:
+* `lBuildNum`
+* `lJobName`
+* `lResult`
+* `lLastResult`
+* `lWorkspace`
+* `lArchive`
+
+In addition, `$LAMINAR_HOME/cfg/scripts` is prepended to `$PATH`, as a useful place to store helper scripts. For example, you might have a script to send email notifications to the administrator.
+
+Laminar will also export variables in the form `KEY=VALUE` found in these files (in order of increasing precedence):
+* `$LAMINAR_HOME/cfg/env`
+* `$LAMINAR_HOME/cfg/nodes/$NODE/env`
+* `$LAMINAR_HOME/cfg/jobs/$JOB/env`
+
+Finally, variables supplied on the command-line call to `laminarc start` or `laminarc trigger` causing the particular build will be available.
+
 ### Job scripts
 
-Laminar will the following scripts in order if they exist:
+Laminar will execute the following scripts in order if they exist:
 * `$LAMINAR_HOME/cfg/before`
-    
-    Global script running at the start of every job. Great to trigger a notification message:
-
-        #!/bin/bash -e
-        DISPLAY=:0 notify-send "Started building $lJobName # $lBuildNum on node $lNode"
-Of course, the above example is not very useful on a server. Replace with a command to your favourite IRC instance, Slack bot, or postfix server
-
-* `$LAMINAR_HOME/cfg/nodes/<node>/before`
-* `$LAMINAR_HOME/cfg/jobs/<job>/before`
-* `$LAMINAR_HOME/cfg/jobs/<job>/run`
-
-    This is the only mandatory script, without which the build will fail. But if it fails early, subsequent scripts will still have a chance to run (possibly to clean up the mess).
-
-* `$LAMINAR_HOME/cfg/jobs/<job>/after`
-
-    Perform any necessary cleanups, and archive any artefacts you wish to keep:
-       
-        #!/bin/bash -e
-        cp libfoo.so $lArchive/
-
-* `$LAMINAR_HOME/cfg/nodes/<node>/after`
+* `$LAMINAR_HOME/cfg/nodes/$NODE/before`
+* `$LAMINAR_HOME/cfg/jobs/$JOB/before`
+* `$LAMINAR_HOME/cfg/jobs/$JOB/run`
+* `$LAMINAR_HOME/cfg/jobs/$JOB/after`
+* `$LAMINAR_HOME/cfg/nodes/$NODE/after`
 * `$LAMINAR_HOME/cfg/before`
 
-   Global finish script. A good place to notify interested parties about the build:
+### Workspace
 
-        #!/bin/bash -e
-        if [ $lResult != $lLastResult ]; then
-         mstmp admin@myserver.com <<<EOF
-        From: Build bot laminar@myserver.com
-        To: Admin admin@myserver.com
-        Subject: Build $lJobName #$lBuildNum : $lResult
-        
-        Build status for $lJobName changed from $lLastResult to $lResult
-        <a href="$lUrl/jobs/$lJobName/$lBuildNum/log">Log output</a>
-        EOF
-        fi
+The working directory for the job scripts is `$LAMINAR_HOME/run/$JOB/$NUM`. This directory will be created before the build and removed afterwards (you can disable its deletion by setting `LAMINAR_KEEP_WORKDIR=1` in `/etc/laminar.conf`). Any artefacts of the build you wish to keep should be moved to `$lArchive`, typically in the `$JOB/after` script.
+
+Separately from the working directory, there is a *workspace*. This is `$LAMINAR_HOME/run/$JOB/workspace` and is exposed as `$lWorkspace`. This directory is never cleaned, and is shared between multiple runs of the same job. A job might use this location to store some large seldom-changing dependency. Jobs which won't be executed more than once at a time might use this location to store source code for a build, updating it instead of checking it out afresh each time. *Be very careful not to introduce race conditions when using this feature.*
