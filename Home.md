@@ -1,3 +1,5 @@
+**This wiki is deprecated. Please see the documentation at http://laminar.ohwgiles.documentup.com**
+
 Laminar is continuous integration with a focus on simplicity and flexibility. Minimal wheels are reinvented.
 
 ### Features
