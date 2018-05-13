@@ -1,4 +1,4 @@
-**This wiki is deprecated. Please see the documentation at http://laminar.ohwgiles.documentup.com**
+**This wiki is deprecated. Please see the documentation at https://laminar.ohwg.net/docs.html**
 
 Laminar is continuous integration with a focus on simplicity and flexibility. Minimal wheels are reinvented.
 
